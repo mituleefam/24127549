@@ -1,0 +1,17 @@
+# Dữ liệu thô: tải lại bằng code trong notebook (kagglehub), không push lên repo
+data/
+
+# Jupyter / Python
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+
+# Book build output
+_build/
+book/_build/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
