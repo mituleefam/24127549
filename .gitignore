@@ -1,5 +1,13 @@
-# Dữ liệu thô: tải lại bằng code trong notebook (kagglehub), không push lên repo
-data/
+# Dữ liệu: chỉ track data/processed/ (kết quả tiền xử lý).
+# Dữ liệu thô tải lại bằng code trong notebook, không push.
+data/*
+!data/processed/
+!data/raw/
+data/raw/*
+!data/raw/.gitkeep
+
+# Tài liệu cá nhân, không thuộc sản phẩm nộp
+docs/
 
 # Jupyter / Python
 .ipynb_checkpoints/
