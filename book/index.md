@@ -19,6 +19,7 @@ Hai tập dữ liệu đạt điều kiện của đề. Tập bảng có hơn 1
 | [Tiền xử lý dữ liệu bảng](02_preprocessing_tabular.ipynb) | Điền giá trị thiếu, phát hiện ngoại lai, chuẩn hóa, mã hóa biến phân loại, chọn và giảm chiều đặc trưng, `[Nâng cao]` xử lý mất cân bằng lớp |
 | [Phân tích thống kê tập dữ liệu ảnh](04_EDA_image.ipynb) | Phân phối pixel theo kênh màu, mất cân bằng lớp, phát hiện ảnh trùng và gần trùng bằng pHash, độ sáng và độ tương phản theo lớp |
 | [Tiền xử lý dữ liệu ảnh](05_preprocessing_image.ipynb) | Thay đổi kích thước (SSIM, PSNR), chuyển đổi không gian màu, chuẩn hóa (kiểm định KS), augmentation (t-SNE), `[Nâng cao]` PCA; ablation study cho từng kỹ thuật |
+| [Báo cáo: phân tích so sánh và thảo luận](report.md) | Tổng hợp và so sánh các kỹ thuật của hai phần, thảo luận điểm chung giữa hai dạng dữ liệu, hạn chế và hướng phát triển |
 
 Số thứ tự notebook theo cấu trúc gợi ý của đề: 03 dành cho chuỗi thời gian và 06 dành cho văn bản, là hai dạng dữ liệu không được chọn trong đồ án này.
 
@@ -33,6 +34,6 @@ Mỗi kỹ thuật được trình bày theo đúng yêu cầu của đề: mộ
 
 ## Kết quả chính
 
-**Phần (a), dữ liệu bảng.** Các biến số đều không có phân phối chuẩn và lệch mạnh, không có cặp biến đa cộng tuyến, và dữ liệu thiếu không theo cơ chế MCAR. Pipeline cuối gồm: bỏ dòng trùng; xử lý `agent`, `company`, `country` theo nghĩa nghiệp vụ và điền `children` bằng MICE; giữ ngoại lai; Quantile Transform; Frequency Encoding; chọn 10 đặc trưng theo độ quan trọng của Random Forest; Random Under-sampling chỉ trên tập train. Trên tập test, F1 của lớp hủy đạt 0.6716 và AUC đạt 0.8863.
+**Phần (a), dữ liệu bảng.** Các biến số đều không có phân phối chuẩn và lệch mạnh, không có cặp biến đa cộng tuyến, và dữ liệu thiếu không theo cơ chế MCAR. Pipeline cuối gồm: bỏ dòng trùng; xử lý `agent`, `company`, `country` theo nghĩa nghiệp vụ và điền `children` bằng MICE; giữ ngoại lai; Quantile (uniform); Frequency Encoding; chọn 10 đặc trưng theo độ quan trọng đặc trưng (feature importance) của Random Forest; Random Under-sampling chỉ trên tập train. Trên tập test, F1 của lớp hủy (lớp 1) đạt 0.6716 và AUC đạt 0.8863.
 
 **Phần (b), dữ liệu ảnh.** Tập dữ liệu mất cân bằng nặng (lớp nhiều nhất gấp 58.30 lần lớp ít nhất) và có 247 ảnh thuộc 110 cụm gần trùng; sau khi loại 137 ảnh trùng còn 9,878 ảnh. Pipeline cuối gồm: resize về 32×32, chuyển sang không gian màu LAB, Z-score theo từng kênh, không dùng augmentation cho mô hình tuyến tính. F1-macro của Logistic Regression tăng từ 0.3426 lên 0.3723. Các lớp vẫn chồng lấn mạnh trong không gian pixel, nên muốn cải thiện rõ hơn cần đặc trưng tốt hơn pixel.

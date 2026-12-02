@@ -20,6 +20,7 @@ project:
       children:
         - file: 04_EDA_image.ipynb
         - file: 05_preprocessing_image.ipynb
+    - file: report.md
 site:
   template: book-theme
   options:
