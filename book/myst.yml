@@ -1,0 +1,26 @@
+# Cấu hình Jupyter Book 2 (MyST). Build: python -m jupyter book build --html
+# Notebook không được chạy lại khi build: book hiển thị output đã lưu trong từng notebook.
+version: 1
+project:
+  id: 3a4643e8-98b6-4698-8ded-fcec56991cff
+  title: Tiền xử lý dữ liệu
+  description: Phân tích thống kê, thiết kế pipeline tiền xử lý và đánh giá tác động trên dữ liệu bảng (Hotel Booking Demand) và dữ liệu ảnh (HAM10000).
+  authors:
+    - name: Họ và tên sinh viên
+      note: MSSV 24127549
+  github: https://github.com/mituleefam/24127549
+  numbering: false
+  toc:
+    - file: index.md
+    - title: "Phần (a): Dữ liệu bảng"
+      children:
+        - file: 01_EDA_tabular.ipynb
+        - file: 02_preprocessing_tabular.ipynb
+    - title: "Phần (b): Dữ liệu ảnh"
+      children:
+        - file: 04_EDA_image.ipynb
+        - file: 05_preprocessing_image.ipynb
+site:
+  template: book-theme
+  options:
+    logo_text: Tiền xử lý dữ liệu
