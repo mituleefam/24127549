@@ -6,7 +6,7 @@ Chương này tổng hợp kết quả của bốn notebook, so sánh các kỹ 
 
 Phần (a) dùng tập Hotel Booking Demand (119,390 đơn đặt phòng, nhãn `is_canceled`). Pipeline cuối gồm bỏ dòng trùng, xử lý giá trị thiếu theo nghĩa nghiệp vụ, giữ ngoại lai, Quantile (uniform), Frequency Encoding, chọn 10 đặc trưng theo độ quan trọng đặc trưng (feature importance) của Random Forest và Random Under-sampling trên tập train. Trên tập test, F1 của lớp hủy (lớp 1) đạt 0.6716 và AUC đạt 0.8863.
 
-Phần (b) dùng tập HAM10000 (10,015 ảnh soi da, 7 lớp). Pipeline cuối gồm loại ảnh gần trùng, chia dữ liệu theo nhóm tổn thương, resize về 32×32, chuyển sang LAB và Z-score theo từng kênh. F1-macro của mô hình PCA + Logistic Regression tăng từ 0.3426 lên 0.3723.
+Phần (b) dùng tập HAM10000 (10,015 ảnh soi da, 7 lớp). Pipeline cuối gồm loại ảnh gần trùng, chia dữ liệu theo nhóm tổn thương, resize về 32×32, chuyển sang LAB và Z-score theo từng kênh. F1-macro của mô hình PCA + Logistic Regression tăng từ 0.3426 lên 0.3723. Phần `[Nâng cao]` phát hiện cạnh cho thấy Edge Density khác nhau có ý nghĩa thống kê giữa các lớp nhưng tự nó gần như không phân biệt được các lớp.
 
 Kết luận chung: các bước có tác động lớn nhất là những bước thay đổi **thông tin** mà mô hình nhận được (loại dữ liệu trùng, mã hóa biến nhiều nhóm, chọn đặc trưng, giữ thông tin màu), còn các bước chỉ thay đổi **thang đo** có tác dụng hay không tùy vào mô hình đánh giá.
 
@@ -62,7 +62,7 @@ Các đề xuất của notebook 01 nhìn chung được xác nhận, nhưng not
 
 ### 3.2. Tổng hợp ablation study
 
-Mô hình đánh giá là PCA 50 thành phần + Logistic Regression, F1-macro trung bình qua 5 fold:
+Mô hình đánh giá là PCA 50 thành phần + Logistic Regression, F1-macro trung bình qua 5 fold; riêng dòng phát hiện cạnh dùng Logistic Regression trực tiếp trên 6 đặc trưng Edge Density:
 
 | Kỹ thuật | Cấu hình | F1-macro | Nhận xét |
 |---|---|---|---|
@@ -73,6 +73,7 @@ Mô hình đánh giá là PCA 50 thành phần + Logistic Regression, F1-macro t
 | | Z-score theo kênh | 0.3723 ± 0.0118 | Phương pháp duy nhất cải thiện rõ |
 | Augmentation | Không / có (train gấp đôi) | 0.3723 / 0.3695 | Không cải thiện |
 | **Pipeline cuối** | LAB, 32×32, Z-score theo kênh, không augmentation | **0.3723 ± 0.0118** | Tăng 0.0297 so với mốc |
+| `[Nâng cao]` Phát hiện cạnh | Chỉ dùng Edge Density của 6 cấu hình Sobel, Prewitt, Canny | 0.1413 ± 0.0103 | Gần mốc luôn đoán `nv` (0.1144); không đưa vào pipeline |
 
 ### 3.3. Thảo luận
 
@@ -90,6 +91,8 @@ Lý do là mô hình chỉ nhìn ảnh qua 50 thành phần chính đầu tiên,
 
 **Hướng có phương sai lớn nhất phản ánh nguồn ảnh.** Phương sai tập trung rất mạnh: 21, 63 và 481 thành phần trên 3,072 chiều giải thích lần lượt 90%, 95% và 99% phương sai. Thành phần chính đầu tiên tách ảnh `nv` loại `follow_up` (ảnh chụp theo dõi định kỳ) khỏi mọi ảnh còn lại ($D = 0.8799$), kể cả ảnh `nv` có nguồn khác. Phần tách được của `nv` trên hình vì vậy đến từ điều kiện chụp chứ không phải từ đặc điểm bệnh; silhouette theo lớp âm (−0.0349) cho thấy các lớp gần như không tách biệt trong không gian pixel.
 
+**Thông tin cạnh khác nhau giữa các lớp nhưng không đủ để phân biệt.** Sau khi làm mờ Gauss và đưa hai kernel về cùng đơn vị, Sobel và Prewitt cho Edge Density gần như trùng nhau (chênh dưới 0.13 điểm phần trăm), còn Canny cho Edge Density thấp hơn hẳn vì làm mỏng cạnh còn 1 pixel. Edge Density phụ thuộc mạnh vào ngưỡng, nên chỉ so sánh được giữa các lớp trong cùng một cấu hình. ANOVA một chiều trên 7,468 nhóm tổn thương bác bỏ $H_0$ ở cả 6 cấu hình, nhưng $\eta^2$ cao nhất chỉ 0.123, và Logistic Regression chỉ dùng Edge Density đạt F1-macro 0.1413, gần mốc luôn đoán `nv`. Kết quả này lặp lại điều đã thấy với độ sáng và độ tương phản ở notebook 04: khác biệt có ý nghĩa thống kê nhưng nhỏ. Edge Density gộp cạnh của cả khung hình thành một con số, nên trộn viền tổn thương với vạch thước đo và viền ống soi, và mất thông tin về vị trí, hình dạng của cạnh.
+
 ## 4. So sánh hai dạng dữ liệu
 
 | Vấn đề | Dữ liệu bảng | Dữ liệu ảnh | Nhận xét |
@@ -97,7 +100,7 @@ Lý do là mô hình chỉ nhìn ảnh qua 50 thành phần chính đầu tiên,
 | Dữ liệu trùng và rò rỉ | 31,994 dòng trùng hoàn toàn (26.8%), bỏ trước khi chia train/test | 137 ảnh gần trùng được loại; ảnh cùng tổn thương được giữ cùng một phía khi chia | Cùng một vấn đề: bản ghi giống nhau nằm ở cả hai phía làm điểm đánh giá cao giả. Dữ liệu bảng chỉ cần so khớp chính xác, dữ liệu ảnh cần pHash và tương quan chuẩn hóa |
 | Mất cân bằng lớp | Nhẹ (gấp 2.64 lần); so sánh SMOTE, ADASYN, Random Under-sampling chỉ trên train | Nặng (gấp 58.30 lần); dùng `class_weight="balanced"` và F1-macro | Cả hai không dùng accuracy làm thước đo chính, và không thay đổi tỉ lệ lớp của tập dùng để đánh giá |
 | Chuẩn hóa | Không ảnh hưởng đến Random Forest, nên đánh giá bằng Logistic Regression | Ảnh hưởng đến PCA + Logistic Regression khi thay đổi trọng số tương đối giữa các kênh | Tác dụng của chuẩn hóa phụ thuộc vào mô hình và vào việc nó có đổi tỉ lệ giữa các chiều hay không |
-| Kiểm định trên mẫu lớn | Khoảng 70,000 dòng | Hàng triệu pixel; KS dùng mẫu 5,000 vị trí pixel và nhóm tổn thương làm đơn vị quan sát | Cả hai đọc độ lớn hiệu ứng ($D$, $W$, Cramér's V) và chú ý giả định quan sát độc lập |
+| Kiểm định trên mẫu lớn | Khoảng 70,000 dòng | Hàng triệu pixel; KS dùng mẫu 5,000 vị trí pixel, KS và ANOVA theo lớp dùng nhóm tổn thương làm đơn vị quan sát | Cả hai đọc độ lớn hiệu ứng ($D$, $W$, Cramér's V, $\eta^2$) và chú ý giả định quan sát độc lập |
 | Trực quan hóa 2D | Silhouette theo nhãn: PCA −0.022, t-SNE 0.048 | Silhouette theo lớp: PCA −0.0349, t-SNE −0.0791 | Cả hai không tách lớp trên 2D, nhưng mô hình bảng vẫn đạt AUC 0.89 trong không gian đầy đủ; 2D chỉ là hình chiếu mất nhiều thông tin |
 | Cách đánh giá | Random Forest cố định, 5-fold phân tầng | PCA + Logistic Regression cố định, 5-fold phân tầng theo nhóm | Giữ mô hình cố định để chênh lệch phản ánh tác động của tiền xử lý; các cấu hình chênh nhau dưới một độ lệch chuẩn được xem là ngang nhau |
 
@@ -108,8 +111,8 @@ Lý do là mô hình chỉ nhìn ảnh qua 50 thành phần chính đầu tiên,
 - **Độ tin cậy của ước lượng:** dữ liệu bảng dùng một lần chia train/test; độ lệch chuẩn qua 5 fold có sai số lớn.
 - **Thay đổi bài toán khi bỏ dòng trùng:** tỉ lệ hủy giảm từ 0.370 xuống 0.275, nên kết quả không so sánh trực tiếp được với các nghiên cứu trên dữ liệu chưa bỏ trùng.
 - **Mô hình trên pixel:** F1-macro của phần ảnh vẫn thấp (0.37). Hướng phát triển là đặc trưng tốt hơn pixel, ví dụ kết cấu, hình dạng tổn thương hoặc CNN; với CNN, kết quả SSIM gợi ý dùng ảnh từ 128×128 và augmentation có nhiều khả năng giúp ích hơn.
-- Phần `[Nâng cao]` phát hiện cạnh (Sobel, Prewitt, Canny) chưa được thực hiện.
+- **Đặc trưng cạnh còn thô:** Edge Density là một con số cho cả ảnh. Đặc trưng cạnh cục bộ hơn, ví dụ chỉ tính trong vùng tổn thương hoặc đo độ không đều của viền, có thể phân biệt các lớp tốt hơn.
 
 ## 6. Kết luận
 
-Tiền xử lý có tác dụng rõ nhất khi nó thay đổi thông tin đi vào mô hình: loại dữ liệu trùng để đánh giá không bị thổi phồng, giữ thông tin màu và cân bằng trọng số giữa các kênh ảnh, mã hóa hợp lý biến nhiều nhóm và bỏ các đặc trưng yếu. Các bước chỉ thay đổi thang đo hoặc tỉ lệ lớp có tác dụng tùy theo mô hình và mục tiêu, nên cần được kiểm chứng bằng chính mô hình sẽ dùng thay vì áp dụng theo quy tắc chung. Trong cả hai phần, kiểm định thống kê giúp mô tả dữ liệu và kiểm tra giả định, còn quyết định cuối dựa trên độ lớn hiệu ứng và hiệu năng đo bằng cross-validation.
+Tiền xử lý có tác dụng rõ nhất khi nó thay đổi thông tin đi vào mô hình: loại dữ liệu trùng để đánh giá không bị thổi phồng, giữ thông tin màu và cân bằng trọng số giữa các kênh ảnh, mã hóa hợp lý biến nhiều nhóm và bỏ các đặc trưng yếu. Các bước chỉ thay đổi thang đo hoặc tỉ lệ lớp có tác dụng tùy theo mô hình và mục tiêu, nên cần được kiểm chứng bằng chính mô hình sẽ dùng thay vì áp dụng theo quy tắc chung. Trong cả hai phần, kiểm định thống kê giúp mô tả dữ liệu và kiểm tra giả định, còn quyết định cuối dựa trên độ lớn hiệu ứng và hiệu năng đo bằng cross-validation: Edge Density là ví dụ rõ nhất, khác biệt có ý nghĩa thống kê ở mọi cấu hình nhưng gần như không giúp phân biệt lớp.
