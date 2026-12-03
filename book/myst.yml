@@ -6,7 +6,7 @@ project:
   title: Tiền xử lý dữ liệu
   description: Phân tích thống kê, thiết kế pipeline tiền xử lý và đánh giá tác động trên dữ liệu bảng (Hotel Booking Demand) và dữ liệu ảnh (HAM10000).
   authors:
-    - name: Họ và tên sinh viên
+    - name: Lê Phạm Minh Thu
       note: MSSV 24127549
   github: https://github.com/mituleefam/24127549
   numbering: false

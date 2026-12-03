@@ -1,6 +1,6 @@
 # Đồ án Tiền xử lý dữ liệu
 
-- **Sinh viên:** Họ và tên sinh viên
+- **Sinh viên:** Lê Phạm Minh Thu
 - **MSSV:** 24127549
 - **Book đã xuất bản:** https://mituleefam.github.io/24127549/
 

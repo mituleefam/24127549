@@ -1,0 +1,49 @@
+# Build Jupyter Book (book/) và đăng lên GitHub Pages mỗi khi push lên main.
+# Dựa trên mẫu của `jupyter book init --gh-pages`; build từ thư mục book/ và dùng đúng version trong requirements.txt.
+# Notebook không được chạy lại: book hiển thị output đã lưu sẵn trong notebook.
+# Cần bật Settings → Pages → Source: GitHub Actions cho repository.
+
+name: Jupyter Book GitHub Pages Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+env:
+  # Book nằm ở https://<user>.github.io/<tên repository>/
+  BASE_URL: /${{ github.event.repository.name }}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: 'pages'
+  cancel-in-progress: false
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Install Jupyter Book
+        run: pip install jupyter-book==2.2.0
+      - name: Build HTML Assets
+        working-directory: book
+        run: jupyter-book build --html
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: './book/_build/html'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
