@@ -16,7 +16,7 @@ Kết luận chung: các bước có tác động lớn nhất là những bư�
 
 | Phát hiện ở [notebook 01](01_EDA_tabular.ipynb) | Đề xuất | Kiểm chứng ở [notebook 02](02_preprocessing_tabular.ipynb) |
 |---|---|---|
-| Cả 13 biến số bác bỏ phân phối chuẩn; 10/13 biến có Skewness (độ bất đối xứng) với $\lvert\text{Skewness}\rvert > 1.5$ | Không dùng riêng `StandardScaler`; dùng Yeo-Johnson rồi `RobustScaler` cho biến lệch nặng | Với Logistic Regression, Quantile (uniform) đạt F1 cao nhất (0.3440), Yeo-Johnson + Robust đạt 0.3400, hai cách nằm trong một độ lệch chuẩn của nhau; Min-Max kém nhất (0.2113) |
+| Cả 13 biến số bác bỏ phân phối chuẩn; 10/13 biến có độ lệch (skewness) với $\lvert\text{skewness}\rvert > 1.5$ | Không dùng riêng `StandardScaler`; dùng Yeo-Johnson rồi `RobustScaler` cho biến lệch nặng | Với Logistic Regression, Quantile (uniform) đạt F1 cao nhất (0.3440), Yeo-Johnson + Robust đạt 0.3400, hai cách nằm trong một độ lệch chuẩn của nhau; Min-Max kém nhất (0.2113) |
 | Không có cặp biến số nào có $\lvert r \rvert > 0.9$ (0/78 cặp) | Không cần loại hay gộp biến số | Đa cộng tuyến chỉ phát sinh sau khi mã hóa: One-Hot có 7 cột VIF > 10, lớn nhất 113.67 |
 | Little's MCAR test theo mẫu hình thiếu bác bỏ MCAR ($d^2$ = 24770.12, p hoán vị = 0.0050); `company`, `agent` thiếu theo nghĩa nghiệp vụ (MNAR), `country` thiếu theo MAR, `children` chỉ thiếu 4 dòng | Giữ thông tin "không có" bằng cờ hoặc nhãn riêng, không điền bằng thống kê | `has_company`, `agent` = `none`, `country` = `Unknown`; MICE có RMSE chuẩn hóa thấp nhất (0.9457) nhưng chỉ áp dụng cho 4 ô thiếu thật |
 | Biến lệch mạnh và tập trung ở giá trị 0 | Cẩn trọng với phương pháp giả định phân phối | Z-score gắn 17.91% số dòng là ngoại lai; IQR gắn 47.60% vì 7/12 cột có IQR bằng 0 |
@@ -42,7 +42,7 @@ Các đề xuất của notebook 01 nhìn chung được xác nhận, nhưng not
 - **Có tác động nhưng là đánh đổi:** resampling tăng Recall của lớp hủy từ 0.57 lên 0.87–0.91 và giảm Precision từ 0.73 xuống 0.51–0.55, trong khi AUC gần như không đổi. Resampling vì vậy không làm mô hình xếp hạng tốt hơn, mà chủ yếu dịch ngưỡng quyết định về phía lớp hủy. Lựa chọn cuối phụ thuộc chi phí của từng loại sai, mà dữ liệu không cung cấp.
 - **Không đáng kể:** loại ngoại lai không giúp ích; điền giá trị thiếu chỉ ảnh hưởng 4 ô; chuẩn hóa không ảnh hưởng đến Random Forest vì cây chỉ dựa vào thứ tự giá trị. Riêng với Logistic Regression, chuẩn hóa tạo chênh lệch rất lớn (F1 từ 0.2113 với Min-Max lên 0.3440 với Quantile).
 
-**Các bước tương tác với nhau.** Target Encoding với cross-validation mã hóa mỗi phần của tập train bằng các phần còn lại, nên một nhóm nhận tới 5 giá trị trên train, còn tập test nhận một giá trị khác. SMOTE nội suy giữa các mẫu lớp hủy và lấp đúng các khoảng trống này, khiến mô hình dự đoán gần như mọi đơn test là hủy (Precision 0.42, Recall 0.97). Vì vậy notebook 02 đặt quy tắc chọn: trong các cấu hình mã hóa ngang nhau, ưu tiên cấu hình không dùng nhãn. Ví dụ này cho thấy đánh giá từng bước riêng lẻ có thể bỏ sót lỗi chỉ xuất hiện khi ghép các bước lại.
+**Các bước có thể tương tác với nhau.** Target Encoding với cross-validation mã hóa mỗi phần của tập train bằng các phần còn lại, nên một nhóm nhận tới 5 giá trị trên train, còn tập test nhận một giá trị không trùng giá trị nào trên train. SMOTE nội suy giữa các mẫu lớp hủy nên có thể lấp đúng các khoảng trống này bằng mẫu tổng hợp, khiến mô hình học nhầm rằng giá trị nằm trong khoảng trống là đơn hủy. Vì vậy notebook 02 (mục 4.3) đặt quy tắc chọn: trong các cấu hình mã hóa ngang nhau, ưu tiên cấu hình không dùng nhãn. Ví dụ này cho thấy đánh giá từng bước riêng lẻ có thể bỏ sót lỗi chỉ xuất hiện khi ghép các bước lại.
 
 **Kết luận phụ thuộc vào mô hình đánh giá.** Mọi lựa chọn từ mục mã hóa trở đi được đo bằng một Random Forest cố định, nên là tốt nhất với mô hình này. Bảng chọn đặc trưng cho thấy rõ điều đó: ở $k = 5$, RFE (dựa trên Logistic Regression) chỉ đạt F1 0.1558, trong khi độ quan trọng của Random Forest đạt 0.6259, vì RFE chọn những cột phù hợp với mô hình tuyến tính.
 
@@ -106,7 +106,7 @@ Lý do là mô hình chỉ nhìn ảnh qua 50 thành phần chính đầu tiên,
 
 ## 5. Hạn chế và hướng phát triển
 
-- **Đánh giá từng bước lần lượt:** mỗi bước được chọn khi cố định các bước trước, không thử mọi tổ hợp. Hai ví dụ tương tác ở trên (Target Encoding với SMOTE, LAB với Z-score theo kênh) cho thấy cách làm này có thể bỏ sót kết hợp tốt hơn hoặc lỗi chỉ xuất hiện khi ghép bước.
+- **Đánh giá từng bước lần lượt:** mỗi bước được chọn khi cố định các bước trước, không thử mọi tổ hợp. Tương tác giữa LAB và Z-score theo kênh, cùng rủi ro khi ghép Target Encoding với SMOTE ở mục 2.3, cho thấy cách làm này có thể bỏ sót kết hợp tốt hơn hoặc lỗi chỉ xuất hiện khi ghép bước.
 - **Một mô hình đánh giá cho mỗi phần, siêu tham số cố định:** kết luận đúng với Random Forest và PCA + Logistic Regression, chưa chắc đúng với mô hình khác.
 - **Độ tin cậy của ước lượng:** dữ liệu bảng dùng một lần chia train/test; độ lệch chuẩn qua 5 fold có sai số lớn.
 - **Thay đổi bài toán khi bỏ dòng trùng:** tỉ lệ hủy giảm từ 0.370 xuống 0.275, nên kết quả không so sánh trực tiếp được với các nghiên cứu trên dữ liệu chưa bỏ trùng.

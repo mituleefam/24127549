@@ -15,7 +15,7 @@
 
 Dữ liệu thô không được đưa vào repository. Notebook tự tải dữ liệu từ Kaggle bằng `kagglehub` ở lần chạy đầu tiên; `kagglehub` lưu bản tải về trong thư mục cache riêng nên các lần sau không tải lại. Nếu đã có sẵn dữ liệu, có thể đặt vào repository để notebook dùng trực tiếp:
 
-- Hotel Booking Demand: `data/kaggle/input/datasets/jessemostipak/hotel-booking-demand/hotel_bookings.csv`
+- Hotel Booking Demand: `data/hotel_bookings.csv` hoặc `data/raw/hotel_bookings.csv`
 - HAM10000: `data/HAM10000/` hoặc `data/raw/HAM10000/` (gồm `HAM10000_metadata.csv` và hai thư mục `HAM10000_images_part_*`)
 
 Thư mục `data/processed/` chứa kết quả trung gian và được đưa vào repository:
